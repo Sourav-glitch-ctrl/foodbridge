@@ -1,0 +1,23 @@
+{
+  "name": "foodbridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server/server.js",
+    "build": "vite build client",
+    "start": "node server/server.js --production",
+    "demo": "node demo.js",
+    "test": "node --test workflow.test.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "express-session": "^1.18.1",
+    "bcryptjs": "^3.0.2",
+    "mongoose": "^8.19.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "lucide-react": "^0.468.0",
+    "vite": "^6.4.1"
+  }
+}

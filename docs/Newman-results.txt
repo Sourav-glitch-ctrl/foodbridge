@@ -1,0 +1,127 @@
+newman
+
+FoodBridge workflow
+
+→ Register Donor
+  POST http://127.0.0.1:3000/api/auth/register [200 OK, 510B, 108ms]
+  ✓  Register Donor
+
+→ Session
+  GET http://127.0.0.1:3000/api/me [200 OK, 328B, 3ms]
+  ✓  Session
+
+→ Invalid quantity
+  POST http://127.0.0.1:3000/api/donations [400 Bad Request, 337B, 3ms]
+  ✓  Invalid quantity
+
+→ Create donation
+  POST http://127.0.0.1:3000/api/donations [201 Created, 298B, 7ms]
+  ✓  Create donation
+
+→ Edit
+  PUT http://127.0.0.1:3000/api/donations/6b1bb497b39eb1be24a7c7e1 [200 OK, 293B, 10ms]
+  ✓  Edit
+
+→ Persisted edit
+  GET http://127.0.0.1:3000/api/donations [200 OK, 642B, 9ms]
+  ✓  Persisted edit
+
+→ Protect open record
+  DELETE http://127.0.0.1:3000/api/donations/6b1bb497b39eb1be24a7c7e1 [409 Conflict, 322B, 4ms]
+  ✓  Protect open record
+
+→ Withdraw
+  PATCH http://127.0.0.1:3000/api/donations/6b1bb497b39eb1be24a7c7e1/withdraw [200 OK, 270B, 4ms]
+  ✓  Withdraw
+
+→ Delete
+  DELETE http://127.0.0.1:3000/api/donations/6b1bb497b39eb1be24a7c7e1 [200 OK, 270B, 5ms]
+  ✓  Delete
+
+→ Check deletion
+  GET http://127.0.0.1:3000/api/donations [200 OK, 260B, 4ms]
+  ✓  Check deletion
+
+→ Create donation
+  POST http://127.0.0.1:3000/api/donations [201 Created, 298B, 4ms]
+  ✓  Create donation
+
+→ Logout
+  POST http://127.0.0.1:3000/api/logout [200 OK, 262B, 1ms]
+  ✓  Logout
+
+→ Anonymous access
+  GET http://127.0.0.1:3000/api/donations [401 Unauthorized, 303B, 2ms]
+  ✓  Anonymous access
+
+→ Register NGO
+  POST http://127.0.0.1:3000/api/auth/register [200 OK, 506B, 62ms]
+  ✓  Register NGO
+
+→ Private address
+  GET http://127.0.0.1:3000/api/donations [200 OK, 1.75kB, 7ms]
+  ✓  Private address
+
+→ Role check
+  PUT http://127.0.0.1:3000/api/donations/6b1bb497b39eb1be24a7c7ea [403 Forbidden, 301B, 3ms]
+  ✓  Role check
+
+→ Reserve
+  PATCH http://127.0.0.1:3000/api/donations/6b1bb497b39eb1be24a7c7ea/reserve [200 OK, 270B, 5ms]
+  ✓  Reserve
+
+→ Reveal pickup
+  GET http://127.0.0.1:3000/api/donations [200 OK, 1.86kB, 5ms]
+  ✓  Reveal pickup
+
+→ Release
+  PATCH http://127.0.0.1:3000/api/donations/6b1bb497b39eb1be24a7c7ea/release [200 OK, 270B, 4ms]
+  ✓  Release
+
+→ Reserve again
+  PATCH http://127.0.0.1:3000/api/donations/6b1bb497b39eb1be24a7c7ea/reserve [200 OK, 270B, 3ms]
+  ✓  Reserve again
+
+→ Logout
+  POST http://127.0.0.1:3000/api/logout [200 OK, 262B, 1ms]
+  ✓  Logout
+
+→ Login Donor
+  POST http://127.0.0.1:3000/api/auth/login [200 OK, 508B, 59ms]
+  ✓  Login Donor
+
+→ Lock reserved
+  PUT http://127.0.0.1:3000/api/donations/6b1bb497b39eb1be24a7c7ea [409 Conflict, 316B, 4ms]
+  ✓  Lock reserved
+
+→ Confirm
+  PATCH http://127.0.0.1:3000/api/donations/6b1bb497b39eb1be24a7c7ea/collect [200 OK, 270B, 4ms]
+  ✓  Confirm
+
+→ Check history
+  GET http://127.0.0.1:3000/api/donations [200 OK, 742B, 6ms]
+  ✓  Check history
+
+→ Logout
+  POST http://127.0.0.1:3000/api/logout [200 OK, 262B, 1ms]
+  ✓  Logout
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                26 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                26 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                26 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 652ms                                      │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 4.64kB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 12ms [min: 1ms, max: 108ms, s.d.: 24ms] │
+└────────────────────────────────────────────────────────────────┘

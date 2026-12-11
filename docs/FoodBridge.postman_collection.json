@@ -1,0 +1,723 @@
+{
+  "info": {
+    "name": "FoodBridge workflow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:3000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Register Donor",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"Donor{{run}}@example.test\",\n  \"password\": \"TestBridge123\",\n  \"role\": \"Donor\",\n  \"name\": \"Test Donor\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Register Donor', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().role).to.eql('Donor'); });"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('run', Date.now().toString()); pm.collectionVariables.set('time',new Date(Date.now()+3600000).toISOString());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Session",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/me",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Session', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().role).to.eql('Donor'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid quantity",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/donations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"food\": \"Poha\",\n  \"portions\": -1,\n  \"area\": \"Vashi\",\n  \"type\": \"Vegan\",\n  \"address\": \"Gate 3\",\n  \"contact\": \"sample@example.test\",\n  \"notes\": \"Contains peanuts\",\n  \"deadline\": \"{{time}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Invalid quantity', () => { pm.response.to.have.status(400);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create donation",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/donations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"food\": \"Poha\",\n  \"portions\": 15,\n  \"area\": \"Vashi\",\n  \"type\": \"Vegan\",\n  \"address\": \"Gate 3\",\n  \"contact\": \"sample@example.test\",\n  \"notes\": \"Contains peanuts\",\n  \"deadline\": \"{{time}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Create donation', () => { pm.response.to.have.status(201); pm.collectionVariables.set('id',pm.response.json().id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Edit",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/donations/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"food\": \"Poha\",\n  \"portions\": 22,\n  \"area\": \"Vashi\",\n  \"type\": \"Vegan\",\n  \"address\": \"Gate 3\",\n  \"contact\": \"sample@example.test\",\n  \"notes\": \"Contains peanuts\",\n  \"deadline\": \"{{time}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Edit', () => { pm.response.to.have.status(200);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Persisted edit",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/donations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Persisted edit', () => { pm.response.to.have.status(200); const item = pm.response.json().find(x=>x._id===pm.collectionVariables.get('id')); pm.expect(item.portions).to.eql(22); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Protect open record",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/donations/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Protect open record', () => { pm.response.to.have.status(409);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Withdraw",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/donations/{{id}}/withdraw",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Withdraw', () => { pm.response.to.have.status(200);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/donations/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Delete', () => { pm.response.to.have.status(200);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Check deletion",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/donations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Check deletion', () => { pm.response.to.have.status(200); const item = pm.response.json().find(x=>x._id===pm.collectionVariables.get('id')); pm.expect(item).to.be.undefined; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create donation",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/donations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"food\": \"Poha\",\n  \"portions\": 15,\n  \"area\": \"Vashi\",\n  \"type\": \"Vegan\",\n  \"address\": \"Gate 3\",\n  \"contact\": \"sample@example.test\",\n  \"notes\": \"Contains peanuts\",\n  \"deadline\": \"{{time}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Create donation', () => { pm.response.to.have.status(201); pm.collectionVariables.set('id',pm.response.json().id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/logout",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Logout', () => { pm.response.to.have.status(200);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Anonymous access",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/donations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Anonymous access', () => { pm.response.to.have.status(401);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register NGO",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"NGO{{run}}@example.test\",\n  \"password\": \"TestBridge123\",\n  \"role\": \"NGO\",\n  \"name\": \"Test NGO\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Register NGO', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().role).to.eql('NGO'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Private address",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/donations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Private address', () => { pm.response.to.have.status(200); const item = pm.response.json().find(x=>x._id===pm.collectionVariables.get('id')); pm.expect(item).not.to.have.property('address'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Role check",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/donations/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"food\": \"Poha\",\n  \"portions\": 15,\n  \"area\": \"Vashi\",\n  \"type\": \"Vegan\",\n  \"address\": \"Gate 3\",\n  \"contact\": \"sample@example.test\",\n  \"notes\": \"Contains peanuts\",\n  \"deadline\": \"{{time}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Role check', () => { pm.response.to.have.status(403);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reserve",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/donations/{{id}}/reserve",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Reserve', () => { pm.response.to.have.status(200);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reveal pickup",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/donations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Reveal pickup', () => { pm.response.to.have.status(200); const item = pm.response.json().find(x=>x._id===pm.collectionVariables.get('id')); pm.expect(item.address).to.eql('Gate 3'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Release",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/donations/{{id}}/release",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Release', () => { pm.response.to.have.status(200);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reserve again",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/donations/{{id}}/reserve",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Reserve again', () => { pm.response.to.have.status(200);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/logout",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Logout', () => { pm.response.to.have.status(200);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login Donor",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"Donor{{run}}@example.test\",\n  \"password\": \"TestBridge123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login Donor', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().role).to.eql('Donor'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lock reserved",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/donations/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"food\": \"Poha\",\n  \"portions\": 15,\n  \"area\": \"Vashi\",\n  \"type\": \"Vegan\",\n  \"address\": \"Gate 3\",\n  \"contact\": \"sample@example.test\",\n  \"notes\": \"Contains peanuts\",\n  \"deadline\": \"{{time}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Lock reserved', () => { pm.response.to.have.status(409);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirm",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/donations/{{id}}/collect",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Confirm', () => { pm.response.to.have.status(200);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Check history",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/donations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Check history', () => { pm.response.to.have.status(200); const item = pm.response.json().find(x=>x._id===pm.collectionVariables.get('id')); pm.expect(item.status).to.eql('Collected'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/logout",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Logout', () => { pm.response.to.have.status(200);  });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
